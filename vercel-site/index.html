@@ -18,22 +18,39 @@ a{color:#234f3c}footer{margin-top:1.25rem;font-size:.9rem}
 </style>
 <main>
 <h1>WanGP</h1>
-<p>Abrí el estudio de video de tu pod. WanGP debe estar en ejecución y el puerto HTTP 7860 debe estar habilitado.</p>
+<p>Abrí <strong>Mis pods</strong> en Runpod, iniciá el pod y esperá a que el servicio <strong>HTTP 7860</strong> esté listo. Después abrí el estudio de WanGP para generar video o voz y ver tus resultados.</p>
 <form id="launcher">
 <label for="pod">ID del pod de Runpod</label>
-<input id="pod" name="pod" required pattern="[a-z0-9]+" maxlength="64" spellcheck="false" autocapitalize="none" autocomplete="off" title="Usá el ID del pod en letras minúsculas y números.">
+<input id="pod" name="pod" required maxlength="80" spellcheck="false" autocapitalize="none" autocomplete="off" title="Pegá el ID del pod tal como aparece en Runpod.">
 <button>Abrir estudio de video</button>
 </form>
 <noscript>Activá JavaScript para abrir el estudio.</noscript>
-<footer><a href="https://console.runpod.io/pods">Ver mis pods en Runpod</a></footer>
+<footer><a href="https://console.runpod.io/pods">Mis pods en Runpod</a></footer>
 </main>
 <script>
-document.querySelector('#launcher').addEventListener('submit', function (event) {
+const podField = document.querySelector('#pod');
+const storageKey = 'wangp.podId';
+
+try {
+  podField.value = localStorage.getItem(storageKey) || '';
+} catch {}
+
+podField.addEventListener('input', () => podField.setCustomValidity(''));
+
+document.querySelector('#launcher').addEventListener('submit', event => {
   event.preventDefault();
-  const id = document.querySelector('#pod').value;
-  if (/^[a-z0-9]{1,64}$/.test(id)) {
-    window.location.assign('https://' + id + '-7860.proxy.runpod.net/');
+  const id = podField.value.trim().toLowerCase();
+  if (!/^[a-z0-9]{1,64}$/.test(id)) {
+    podField.setCustomValidity('Pegá solo el ID del pod de Runpod.');
+    podField.reportValidity();
+    return;
   }
+
+  try {
+    localStorage.setItem(storageKey, id);
+  } catch {}
+
+  window.location.assign('https://' + id + '-7860.proxy.runpod.net/');
 });
 </script>
 </html>
